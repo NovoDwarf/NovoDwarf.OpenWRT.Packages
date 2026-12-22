@@ -1,0 +1,18 @@
+# Build and test output
+out/
+__pycache__/
+*.pyc
+*.log
+
+# Local configuration and secrets
+.keys/
+*.key
+.env
+*.private
+*.pem
+*.tgz
+
+# IDE and local preferences
+.idea/
+.vs/
+*.user

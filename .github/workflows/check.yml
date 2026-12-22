@@ -1,0 +1,27 @@
+name: Verify package installation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: packages
+          persist-credentials: false
+      - run: python3 -m unittest discover -s Tests
+        working-directory: packages
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/Steer.DnsBridge
+          path: Steer.DnsBridge
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: Steer.DnsBridge/Sources/Steer.DnsBridge.Adapter/go.mod
+          cache-dependency-path: Steer.DnsBridge/Sources/Steer.DnsBridge.Adapter/go.sum
+      - run: python3 Steer.DnsBridge/openwrt/bundle.py
+      - run: sh Tests/integration.sh
+        working-directory: packages

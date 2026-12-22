@@ -1,0 +1,37 @@
+name: Build and publish OpenWrt feed
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Repository from catalog.json (empty for full manual refresh)
+        type: string
+      tag:
+        description: Expected latest tag of the requesting project
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: openwrt-pages
+  cancel-in-progress: false
+jobs:
+  assemble:
+    uses: ./.github/workflows/assemble.yml
+    with:
+      url: ${{ vars.FEED_URL }}
+      project: ${{ inputs.project }}
+      tag: ${{ inputs.tag }}
+    secrets:
+      signing_keys: ${{ secrets.FEED_KEYS_TGZ_BASE64 }}
+  deploy:
+    needs: assemble
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+

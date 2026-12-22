@@ -1,0 +1,43 @@
+name: Assemble signed OpenWrt packages
+on:
+  workflow_call:
+    inputs:
+      url:
+        required: true
+        type: string
+      project:
+        type: string
+      tag:
+        type: string
+    secrets:
+      signing_keys:
+        required: true
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s Tests
+      - run: python3 feed.py tools
+      - name: Assemble complete catalog
+        env:
+          RELEASE_PROJECT: ${{ inputs.project }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          FEED_URL: ${{ inputs.url }}
+          SIGNING_KEYS: ${{ secrets.signing_keys }}
+        run: |
+          set -eu
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$SIGNING_KEYS" | base64 -d | tar xz -C "$keys" apk.key feed.pem opkg.key feed.pub
+          unset SIGNING_KEYS
+          umask 022
+          python3 feed.py build --keys "$keys" --url "$FEED_URL" --owner "$GITHUB_REPOSITORY_OWNER" \
+            --project "$RELEASE_PROJECT" --tag "$RELEASE_TAG"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/site
