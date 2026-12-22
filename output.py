@@ -33,7 +33,7 @@ def verify_tree(site, *, new=False):
     for line in index.read_text().splitlines():
         checksum, _, name = line.partition('  ')
         
-        if not re.fullmatch(r'(?:setup\.sh|(?:apk|opkg|keys)/[a-zA-Z0-9+._/-]+)', name) or '..' in name.split('/'):
+        if not re.fullmatch(r'(?:setup\.sh|(?:apk|opkg)/[a-zA-Z0-9+._/-]+|keys/(?:feed\.pub|feed\.pem|opkg-id))', name) or '..' in name.split('/'):
             raise ValueError(f'Invalid feed path: {name}')
        
         path = site / name

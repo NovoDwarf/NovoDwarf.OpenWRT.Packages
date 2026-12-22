@@ -18,9 +18,12 @@ permissions:
   contents: read
 jobs:
   assemble:
+    if: github.repository == 'NovoDwarf/NovoDwarf.OpenWRT.Packages' && github.actor == 'NovoDwarf' && github.triggering_actor == 'NovoDwarf' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check Pages configuration
         if: vars.PUBLISH_PAGES == 'true' && !vars.FEED_URL
         run: |
@@ -47,6 +50,7 @@ jobs:
           python3 feed.py build --keys "$keys" --url "$FEED_URL" --owner "$GITHUB_REPOSITORY_OWNER" \
             --project "$RELEASE_PROJECT" --tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@v4
+        if: vars.PUBLISH_PAGES != 'true'
         with:
           name: openwrt-feed
           path: out/site/

@@ -51,6 +51,18 @@ class FeedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             install_tree(feed, self.site)
 
+    def test_signing_private_key_never_in_output(self):
+        feed = self.tree(b'installer')
+        keys = feed / 'keys'
+        keys.mkdir()
+        key = keys / 'apk.key'
+        key.write_bytes(b'private fixture')
+        with (feed / 'SHA256SUMS').open('a') as index:
+            index.write(hashlib.sha256(key.read_bytes()).hexdigest() + '  keys/apk.key\n')
+        with self.assertRaisesRegex(ValueError, 'Invalid feed path'):
+            install_tree(feed, self.site)
+        self.assertFalse(self.site.exists())
+
     def test_rollback_and_repeat(self):
         install_tree(self.tree(b'first'), self.site)
         feed = self.tree(b'second')
