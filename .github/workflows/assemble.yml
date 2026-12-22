@@ -44,7 +44,7 @@ jobs:
           umask 077
           keys=$(mktemp -d)
           trap 'rm -rf "$keys"' EXIT
-          printf '%s' "$SIGNING_KEYS" | base64 -d | tar xz -C "$keys" apk.key feed.pem opkg.key feed.pub
+          printf '%s' "$SIGNING_KEYS" | base64 -d | tar xz -C "$keys" apk.key feed.pem
           unset SIGNING_KEYS
           umask 022
           python3 feed.py build --keys "$keys" --url "$FEED_URL" --owner "$GITHUB_REPOSITORY_OWNER" \

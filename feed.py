@@ -15,7 +15,7 @@ from contracts import validate_inputs
 from output import verify_tree, install_tree
 
 ROOT = Path(__file__).resolve().parent
-IMAGE = 'openwrt-feed:local'
+IMAGE = 'novodwarf-openwrt-apk:local'
 
 def api_request(owner, project, path, accept='application/vnd.github+json'):
     url = f'https://api.github.com/repos/{owner}/{project}/{path}'
@@ -91,6 +91,8 @@ def main():
     
     if not re.fullmatch(r'https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._-]+)*/?', args.url or ''):
         parser.error('Provide the public HTTPS --url')
+    if any(segment in ('.', '..') for segment in args.url.split('/')):
+        parser.error('Feed URL must not contain relative path segments')
     
     catalog = json.loads(args.catalog.read_text())
     

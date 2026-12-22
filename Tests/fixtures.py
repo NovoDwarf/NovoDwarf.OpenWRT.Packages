@@ -9,24 +9,24 @@ root = Path(__file__).resolve().parents[1]
 test = root / 'out/test'
 catalog = test / 'repo/catalog.json'
 catalog.parent.mkdir(exist_ok=True, parents=True)
-product_dir = root.parent / 'Steer-DnsBridge'
+product_dir = root.parent / 'DnsBridge'
 
-names = ['steer-dnsbridge', 'luci-app-steer-dnsbridge', 'luci-base', 'rpcd', 'steer-core', 'nftables', 'feed-sample']
+names = ['dnsbridge', 'luci-app-dnsbridge', 'luci-base', 'rpcd', 'steer-core', 'nftables', 'feed-sample']
 entries = {name: name for name in names}
-ui = 'luci-app-steer-dnsbridge'
-entries[ui] = dict(project='steer-dnsbridge', asset=ui+'-bundle.zip')
+ui = 'luci-app-dnsbridge'
+entries[ui] = dict(project='dnsbridge', asset=ui+'-bundle.zip')
 catalog.write_text(json.dumps(entries))
 
 for name in names:
     output = test / name / 'out/openwrt-bundle.zip'
     
     if name == ui:
-        output = test / 'steer-dnsbridge/out' / entries[ui]['asset']
+        output = test / 'dnsbridge/out' / entries[ui]['asset']
    
     output.parent.mkdir(exist_ok=True, parents=True)
    
     with zipfile.ZipFile(output, 'w') as bundle:
-        if name in (ui, 'steer-dnsbridge'):
+        if name in (ui, 'dnsbridge'):
             with zipfile.ZipFile(product_dir/'out'/output.name) as product:
                 
                 m = json.loads(product.read('package.json'))
@@ -53,7 +53,7 @@ for name in names:
         bundle.writestr('package.json', json.dumps(m))
 
 subprocess.run([sys.executable,root/'feed.py','build', 
-            '--catalog', catalog, 
+            '--keys', sys.argv[2], '--catalog', catalog,
             '--output',test/sys.argv[1], 
             '--url','https://example.invalid'],
             check=True)

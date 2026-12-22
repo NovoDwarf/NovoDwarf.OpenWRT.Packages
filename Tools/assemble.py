@@ -35,7 +35,6 @@ def package(bundle, name):
     linked = set(m.get('sameRelease', []))
     
     apk_deps = ' '.join(f'{x}>={version}-r{revision}' if x in linked else x for x in deps)
-    ipk_deps = ', '.join(f'{x} (>= {version}-{revision})' if x in linked else x for x in deps)
     
     if not m['files'] or not m['targets']:
         raise ValueError('Empty payload or architecture list')
@@ -60,7 +59,7 @@ def package(bundle, name):
                 checked(hook, 'preinst|postinst|prerm|postrm|preupgrade|postupgrade')
                 write_file(bundle, source, Path(work,'control',hook), 0o755)
            
-            subprocess.run(['sh','/pkg/pack.sh',name,version,revision,arch,description,apk_deps,ipk_deps], cwd=work, check=True)
+            subprocess.run(['sh','/pkg/pack.sh',name,version,revision,arch,description,apk_deps], cwd=work, check=True)
 
 for path in sorted(Path('/inputs').glob('*.zip')):
     with ZipFile(path) as bundle:
@@ -68,9 +67,8 @@ for path in sorted(Path('/inputs').glob('*.zip')):
 
 setup = Path('/pkg/setup.sh').read_text().replace('@URL@', Path('/inputs/url').read_text())
 
-for ext in ('pub','pem'):
-    digest = hashlib.sha256(Path('/keys/feed.' + ext).read_bytes()).hexdigest()
-    setup = setup.replace('@' + ext + '@', digest)
+digest = hashlib.sha256(Path('/keys/feed.pem').read_bytes()).hexdigest()
+setup = setup.replace('@pem@', digest)
 
 Path('/feed/setup.sh').write_text(setup)
 subprocess.run(['sh','/pkg/index.sh'], check=True)

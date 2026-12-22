@@ -1,8 +1,8 @@
 {
-  "steer-dnsbridge": "Steer.DnsBridge",
-  "luci-app-steer-dnsbridge": {
-    "project": "Steer.DnsBridge",
-    "sameRelease": ["steer-dnsbridge"],
-    "asset": "luci-app-steer-dnsbridge-bundle.zip"
+  "dnsbridge": "DnsBridge",
+  "luci-app-dnsbridge": {
+    "project": "DnsBridge",
+    "sameRelease": ["dnsbridge"],
+    "asset": "luci-app-dnsbridge-bundle.zip"
   }
 }

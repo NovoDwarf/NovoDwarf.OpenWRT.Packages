@@ -63,6 +63,30 @@ class FeedTests(unittest.TestCase):
             install_tree(feed, self.site)
         self.assertFalse(self.site.exists())
 
+    def test_release_namespace(self):
+        feed = self.tree(b'installer')
+        name = 'releases/packages-25.12/x86_64/novodwarf/packages.adb'
+        index = feed / name
+        index.parent.mkdir(parents=True)
+        index.write_bytes(b'index fixture')
+        with (feed / 'SHA256SUMS').open('a') as sums:
+            sums.write(hashlib.sha256(index.read_bytes()).hexdigest() + '  ' + name + '\n')
+        install_tree(feed, self.site)
+        self.assertEqual((self.site / name).read_bytes(), b'index fixture')
+
+    def test_legacy_and_foreign_paths_rejected(self):
+        for name in ('apk/x86_64/packages.adb', 'opkg/x86_64/Packages.gz',
+                     'releases/packages-24.10/x86_64/novodwarf/packages.adb',
+                     'releases/packages-25.12/x86_64/novodwarf/private.pem'):
+            with TemporaryDirectory() as temp:
+                feed = Path(temp).resolve()
+                index = feed / name
+                index.parent.mkdir(parents=True)
+                index.write_bytes(b'data')
+                (feed / 'SHA256SUMS').write_text(hashlib.sha256(b'data').hexdigest() + '  ' + name + '\n')
+                with self.assertRaisesRegex(ValueError, 'Invalid feed path'):
+                    install_tree(feed, self.site)
+
     def test_rollback_and_repeat(self):
         install_tree(self.tree(b'first'), self.site)
         feed = self.tree(b'second')
