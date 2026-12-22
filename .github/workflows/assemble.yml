@@ -10,6 +10,8 @@ on:
       tag:
         type: string
     secrets:
+      release_token:
+        required: false
       signing_keys:
         required: true
 permissions:
@@ -19,17 +21,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check Pages configuration
+        if: vars.PUBLISH_PAGES == 'true' && !vars.FEED_URL
+        run: |
+          echo "::error::Set FEED_URL before enabling Pages"
+          exit 1
       - run: python3 -m unittest discover -s Tests
       - run: python3 feed.py tools
       - name: Assemble complete catalog
         env:
           RELEASE_PROJECT: ${{ inputs.project }}
           RELEASE_TAG: ${{ inputs.tag }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.release_token || github.token }}
           FEED_URL: ${{ inputs.url }}
           SIGNING_KEYS: ${{ secrets.signing_keys }}
         run: |
           set -eu
+          : "${SIGNING_KEYS:?Set FEED_KEYS_TGZ_BASE64 in the package repository}"
           umask 077
           keys=$(mktemp -d)
           trap 'rm -rf "$keys"' EXIT
@@ -38,6 +46,12 @@ jobs:
           umask 022
           python3 feed.py build --keys "$keys" --url "$FEED_URL" --owner "$GITHUB_REPOSITORY_OWNER" \
             --project "$RELEASE_PROJECT" --tag "$RELEASE_TAG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-feed
+          path: out/site/
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
+        if: vars.PUBLISH_PAGES == 'true'
         with:
           path: out/site

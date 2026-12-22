@@ -1,6 +1,6 @@
-# NovoDwarf.OpenWrt.Packages
+# NovoDwarf.OpenWRT.Packages
 
-Общий репозиторий подписанных пакетов для OpenWrt. Проект собирает полное содержимое GitHub Pages из [каталога](catalog.json). Один адрес используется для всех программ, пакетных менеджеров и процессоров. Исходники приложений, сборка бинарников и версии остаются в проектах приложений. Закрытые ключи доступны только сборщику репозитория.
+Общий репозиторий подписанных пакетов для OpenWrt. Сборщик формирует подписанный фид из [каталога](catalog.json). По умолчанию он доступен в артефакте Actions `openwrt-feed`. Публикация через GitHub Pages включается [отдельно](Docs/Release.md). Один адрес используется для всех программ, пакетных менеджеров и процессоров. Исходники приложений, сборка бинарников и версии остаются в проектах приложений. Закрытые ключи доступны только сборщику репозитория.
 
 ## Подключить на роутере
 
@@ -11,19 +11,19 @@
 
 Команды ниже устанавливают адаптер. Для установки с интерфейсом замените имя пакета во второй команде на `luci-app-steer-dnsbridge`. Он подтянет адаптер как зависимость.
 
-Для другого владельца или домена замените адрес сайта на значение FEED_URL. Выполняйте от root только с доверенного сайта. Начальный скрипт и отпечатки ключей загружаются с этого сайта, поэтому проверка HTTPS обязательна. Скрипт можно предварительно скачать и проверить.
+Команды с github.io работают только после включения Pages. Для другого владельца или домена замените адрес сайта на значение FEED_URL. Выполняйте от root только с доверенного сайта. Начальный скрипт и отпечатки ключей загружаются с этого сайта, поэтому проверка HTTPS обязательна. Скрипт можно предварительно скачать и проверить.
 
 OpenWrt с APK
 
 ```sh
-wget -qO /tmp/community-setup.sh https://novodwarf.github.io/NovoDwarf.OpenWrt.Packages/setup.sh && sh /tmp/community-setup.sh
+wget -qO /tmp/community-setup.sh https://novodwarf.github.io/NovoDwarf.OpenWRT.Packages/setup.sh && sh /tmp/community-setup.sh
 apk add steer-dnsbridge
 ```
 
 OpenWrt с OPKG
 
 ```sh
-wget -qO /tmp/community-setup.sh https://novodwarf.github.io/NovoDwarf.OpenWrt.Packages/setup.sh && sh /tmp/community-setup.sh
+wget -qO /tmp/community-setup.sh https://novodwarf.github.io/NovoDwarf.OpenWRT.Packages/setup.sh && sh /tmp/community-setup.sh
 opkg install steer-dnsbridge
 ```
 

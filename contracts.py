@@ -17,7 +17,7 @@ def validate_inputs(inputs, packages, required):
             if manifest['name'] != name or not manifest['targets'] or not manifest['files']:
                 raise ValueError(f'{name}: invalid package manifest')
           
-           if versions.setdefault(project, manifest['version']) != manifest['version']:
+            if versions.setdefault(project, manifest['version']) != manifest['version']:
                 raise ValueError(f'{project}: inconsistent package versions')
            
             files = set(manifest.get('scripts', {}).values())

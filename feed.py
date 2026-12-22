@@ -17,12 +17,17 @@ from output import verify_tree, install_tree
 ROOT = Path(__file__).resolve().parent
 IMAGE = 'openwrt-feed:local'
 
+def api_request(owner, project, path, accept='application/vnd.github+json'):
+    url = f'https://api.github.com/repos/{owner}/{project}/{path}'
+    request = urllib.request.Request(url, headers={'Accept': accept})
+    if token := os.getenv('GH_TOKEN'):
+        # Release downloads may redirect to a signed storage URL.
+        request.add_unredirected_header('Authorization', 'Bearer ' + token)
+    return request
+
+
 def latest(owner, project):
-    api = f'https://api.github.com/repos/{owner}/{project}/releases/latest'
-    request = urllib.request.Request(api)
-    
-    if os.getenv('GH_TOKEN'):
-        request.add_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
+    request = api_request(owner, project, 'releases/latest')
    
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
@@ -40,7 +45,11 @@ def fetch(owner, project, dest, expected_tag=None, asset_name='openwrt-bundle.zi
     if not asset:
         raise ValueError(f"{project}: release {release['tag_name']} has no {asset_name}")
     
-    with urllib.request.urlopen(asset['browser_download_url'], timeout=120) as src, dest.open('wb') as out:
+    asset_id = asset['id']
+    if type(asset_id) is not int or asset_id <= 0:
+        raise ValueError(f'{project}: invalid release asset ID')
+    request = api_request(owner, project, f'releases/assets/{asset_id}', 'application/octet-stream')
+    with urllib.request.urlopen(request, timeout=120) as src, dest.open('wb') as out:
         shutil.copyfileobj(src, out)
    
     if asset.get('digest') != 'sha256:' + hashlib.sha256(dest.read_bytes()).hexdigest():

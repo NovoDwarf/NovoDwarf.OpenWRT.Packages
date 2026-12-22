@@ -1,12 +1,12 @@
 # Локальная сборка пакетов
 
-Понадобятся Python 3.10+, Docker с Linux-контейнерами и собранные архивы проектов. Для Steer.DnsBridge нужен Go из Sources/Steer.DnsBridge.Adapter/go.mod. Каталоги NovoDwarf.OpenWrt.Packages и Steer.DnsBridge должны быть соседними. Прежнее локальное имя Steer-DnsBridge также поддерживается, в этом случае замените имя каталога в первой команде. Запускайте из NovoDwarf.OpenWrt.Packages.
+Понадобятся Python 3.10+, Docker с Linux-контейнерами и собранные архивы проектов. Для Steer.DnsBridge нужен Go из Sources/Steer.DnsBridge.Adapter/go.mod. Каталоги NovoDwarf.OpenWRT.Packages и Steer-DnsBridge должны быть соседними. Запускайте из NovoDwarf.OpenWRT.Packages.
 
 ```sh
-python ../Steer.DnsBridge/openwrt/bundle.py
+python ../Steer-DnsBridge/openwrt/bundle.py
 python feed.py tools
 python feed.py keys
-python feed.py build --url https://example.invalid/NovoDwarf.OpenWrt.Packages
+python feed.py build --url https://example.invalid/NovoDwarf.OpenWRT.Packages
 ```
 
 Команда keys нужна только один раз. По умолчанию используется Docker volume openwrt-feed-dev-keys. Повторный запуск keys откажется перезаписывать файлы. Сборка tools получает apk-tools и компилирует usign из фиксированной ревизии с проверкой SHA-256. Упаковка и подпись выполняются без сети.
@@ -29,6 +29,6 @@ python feed.py build --url https://example.invalid/NovoDwarf.OpenWrt.Packages
 1. Создать в проекте out/openwrt-bundle.zip по [контракту](Bundle.md). Проект можно писать на любом языке.
 2. В catalog.json добавить пару из имени пакета и имени соседнего проекта. В GitHub это имя публичного репозитория того же владельца. Для второго пакета того же проекта задайте project и asset по примеру luci-app-steer-dnsbridge.
 3. Собрать весь каталог. Каждый запуск включает текущую версию каждого проекта. Если отсутствует хотя бы один архив, выпуск прерывается до замены предыдущего сайта. Удаление строки каталога исключает пакет из следующего выпуска. Старые версии не архивируются.
-4. На GitHub приложить все указанные архивы к одному обычному релизу проекта. У Steer.DnsBridge это делает workflow при push тега vX.Y.Z. Для произвольного пакета подходит любой CI с тем же результатом.
+4. На GitHub приложить все указанные архивы к одному обычному релизу проекта. У Steer-DnsBridge это делает workflow при push тега vX.Y.Z. Для произвольного пакета подходит любой CI с тем же результатом.
 
 [Проверка установки и удаления](../Tests/README.md) · [Публикация](Release.md)

@@ -9,10 +9,7 @@ root = Path(__file__).resolve().parents[1]
 test = root / 'out/test'
 catalog = test / 'repo/catalog.json'
 catalog.parent.mkdir(exist_ok=True, parents=True)
-product_dir = root.parent / 'Steer.DnsBridge'
-
-if not product_dir.exists():
-    product_dir = root.parent / 'Steer-DnsBridge'
+product_dir = root.parent / 'Steer-DnsBridge'
 
 names = ['steer-dnsbridge', 'luci-app-steer-dnsbridge', 'luci-base', 'rpcd', 'steer-core', 'nftables', 'feed-sample']
 entries = {name: name for name in names}

@@ -1,5 +1,7 @@
 """Check release selection and integrity without credentials or network access."""
 from hashlib import sha256
+import os
+from urllib.request import HTTPRedirectHandler
 from io import BytesIO
 import json
 from pathlib import Path
@@ -28,7 +30,7 @@ class ReleaseTests(unittest.TestCase):
             "tag_name": "v1.2.3",
             "assets": [{
                 "name": "openwrt-bundle.zip",
-                "browser_download_url": "https://example.invalid/asset",
+                "id": 123,
                 "digest": "sha256:" + sha256(self.bundle).hexdigest(),
             }],
         }
@@ -36,14 +38,30 @@ class ReleaseTests(unittest.TestCase):
     def download(self, tag):
         responses = [BytesIO(json.dumps(self.release).encode()), BytesIO(self.bundle)]
         with patch("feed.urllib.request.urlopen", side_effect=responses):
-            fetch("NovoDwarf", "Steer.DnsBridge", self.dest, tag)
+            fetch("NovoDwarf", "Steer-DnsBridge", self.dest, tag)
 
     def test_secondary_asset(self):
         name = "luci-app-steer-dnsbridge-bundle.zip"
         self.release["assets"][0]["name"] = name
         with patch("feed.urllib.request.urlopen", return_value=BytesIO(self.bundle)):
-            fetch("NovoDwarf", "Steer.DnsBridge", self.dest, "v1.2.3", name, self.release)
+            fetch("NovoDwarf", "Steer-DnsBridge", self.dest, "v1.2.3", name, self.release)
         self.assertEqual(self.dest.read_bytes(), self.bundle)
+
+    def test_private_asset_download(self):
+        responses = [BytesIO(json.dumps(self.release).encode()), BytesIO(self.bundle)]
+        with patch.dict(os.environ, GH_TOKEN="test-only"), patch(
+            "feed.urllib.request.urlopen", side_effect=responses
+        ) as send:
+            fetch("NovoDwarf", "Steer-DnsBridge", self.dest, "v1.2.3")
+        metadata, asset = (call.args[0] for call in send.call_args_list)
+        for request in (metadata, asset):
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-only")
+        self.assertEqual(asset.full_url, "https://api.github.com/repos/NovoDwarf/Steer-DnsBridge/releases/assets/123")
+        self.assertEqual(asset.get_header("Accept"), "application/octet-stream")
+        redirect = HTTPRedirectHandler().redirect_request(
+            asset, None, 302, "Found", {}, "https://storage.example.invalid/bundle"
+        )
+        self.assertFalse(redirect.has_header("Authorization"))
 
     def test_exact_release(self):
         self.download("v1.2.3")

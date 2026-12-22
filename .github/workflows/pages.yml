@@ -1,4 +1,4 @@
-name: Build and publish OpenWrt feed
+name: Build signed OpenWrt feed
 on:
   workflow_dispatch:
     inputs:
@@ -17,12 +17,14 @@ jobs:
   assemble:
     uses: ./.github/workflows/assemble.yml
     with:
-      url: ${{ vars.FEED_URL }}
+      url: ${{ vars.FEED_URL || 'https://example.invalid' }}
       project: ${{ inputs.project }}
       tag: ${{ inputs.tag }}
     secrets:
+      release_token: ${{ secrets.STEER_DNSBRIDGE_TOKEN }}
       signing_keys: ${{ secrets.FEED_KEYS_TGZ_BASE64 }}
   deploy:
+    if: vars.PUBLISH_PAGES == 'true'
     needs: assemble
     runs-on: ubuntu-latest
     permissions:

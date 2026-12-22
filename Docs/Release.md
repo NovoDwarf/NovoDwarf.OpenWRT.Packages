@@ -1,19 +1,46 @@
-# Публикация через GitHub Pages
+# Выпуск пакетов из приватных репозиториев
 
-1. Создать публичные репозитории, включить закрытые сообщения об уязвимостях и выложить исходники. В NovoDwarf.OpenWrt.Packages выбрать GitHub Actions в Settings → Pages. Задать переменную FEED_URL с полным HTTPS-адресом сайта без setup.sh. Для пользовательского домена используется тот же параметр.
-2. Подготовить отдельные постоянные ключи выпуска. На доверенной машине с собранным образом выполнить команды ниже в bash. Хранить резервную копию закрытых ключей вне Git. Файл base64 содержит секреты в открытом виде, его содержимое поместить в Actions secret FEED_KEYS_TGZ_BASE64. Не использовать ключи тестовой сборки.
+## Доступ между репозиториями
 
-```sh
-umask 077
-python3 feed.py keys --keys openwrt-feed-release-keys
-docker run --rm --network none -v openwrt-feed-release-keys:/keys:ro openwrt-feed:local sh -c 'cd /keys && tar czf - apk.key feed.pem opkg.key feed.pub | base64 -w 0' > ../feed-keys.private
+Создайте два fine-grained personal access token у владельца NovoDwarf. Для каждого выберите Only select repositories и только целевой репозиторий. Храните токены в Settings → Secrets and variables → Actions → Repository secrets исходного репозитория.
+
+| Где добавить секрет | Имя | Доступ токена |
+|---|---|---|
+| Steer-DnsBridge | OPENWRT_PACKAGES_TOKEN | NovoDwarf.OpenWRT.Packages, Contents read и Actions read and write |
+| NovoDwarf.OpenWRT.Packages | STEER_DNSBRIDGE_TOKEN | Steer-DnsBridge, Contents read |
+
+Проверкам нужны оба токена. Первый также запускает pages.yml, второй читает приватные релизы и скачивает архивы через API. Встроенный GITHUB_TOKEN используется для релиза в текущем проекте. Секреты не передаются в PR из форков. Не выдавайте доступ к закрытому исходному коду недоверенным изменениям.
+
+## Подпись пакетов
+
+Для выпуска добавьте в NovoDwarf.OpenWRT.Packages секрет `FEED_KEYS_TGZ_BASE64`. Создайте постоянные ключи один раз на доверенной машине в корне этого репозитория. Пример для PowerShell 7 с Docker Desktop и GitHub CLI, авторизованным для управления секретами.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+python feed.py tools
+python feed.py keys --keys openwrt-feed-release-keys
+$keys = docker run --rm --network none -v openwrt-feed-release-keys:/keys:ro openwrt-feed:local sh -c 'cd /keys && tar czf - apk.key feed.pem opkg.key feed.pub | base64 -w 0'
+if (!$keys) { throw 'Empty signing archive' }
+$keys | gh secret set FEED_KEYS_TGZ_BASE64 --repo NovoDwarf/NovoDwarf.OpenWRT.Packages
+Remove-Variable keys
 ```
 
-3. В Steer.DnsBridge настройте OPENWRT_PACKAGES_TOKEN с разрешением Actions: Read and write только для NovoDwarf.OpenWrt.Packages. После push тега vX.Y.Z мост создаёт релиз и запускает pages.yml в ветке main. При ручном запуске оставьте оба поля пустыми для полного обновления или передайте project и tag для проверки запрошенного релиза. Принимается последний стабильный релиз из каталога, с проверкой его версии и SHA-256.
-4. [Переиспользуемый workflow](../.github/workflows/assemble.yml) получает последние стабильные релизы по GitHub API, проверяет SHA-256 из метаданных каждого архива и создаёт артефакт Pages. [Отдельное задание](../.github/workflows/pages.yml) публикует его. Внешним проектам не нужны ключи подписи или права изменения исходников.
+Если том с ключами уже существует, пропустите генерацию. Сделайте защищённую резервную копию тома вне Git. Base64 не шифрует секреты. Не используйте тестовые ключи. Для push в ветку и PR постоянные ключи не нужны.
 
-[Проверки](../.github/workflows/check.yml) запускаются при push, pull request и вручную. Нужен доступный репозиторий Steer.DnsBridge того же владельца. При первоначальном размещении обоих проектов повторите проверку после загрузки второго. На чистом runner создаются временные ключи для тестовых пакетов. Workflow не получает секреты подписи выпуска и не публикует Pages.
+## Первый выпуск
 
-Добавляйте только доверенные проекты. Подпись пакета подтверждает, что его содержимое принято владельцем репозитория. При установке скрипты пакетов работают от root. В CI сборщик не исполняет эти скрипты.
+1. Сохраните токены, отправьте main сначала в NovoDwarf.OpenWRT.Packages, затем в Steer-DnsBridge. После обновления обеих веток повторите проверку фида через Actions → Verify package installation → Run workflow, если она успела получить старую версию моста.
+2. После успешных проверок и добавления ключей отправьте новый тег `vX.Y.Z` из Steer-DnsBridge. Первый workflow создаст приватный релиз и передаст имя проекта и тег в pages.yml на main.
+3. В Actions репозитория пакетов скачайте артефакт `openwrt-feed`. Он содержит подписанные пакеты и индексы, публичные ключи, SHA256SUMS и setup.sh. В приватном релизе моста скачайте `Steer.DnsBridge.TechnitiumDns.zip` для Technitium. Отдельный тег в репозитории пакетов не нужен.
 
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [GitHub Release assets](https://docs.github.com/en/rest/releases/assets) · [OpenWrt usign](https://github.com/openwrt/usign)
+При сбое после создания релиза запустите pages.yml вручную с project=`Steer-DnsBridge` и tag последнего стабильного релиза. Без обоих параметров пересобирается весь каталог. Старые запросы и несовпадающие хеши отклоняются.
+
+## Где разместить фид
+
+По умолчанию Pages отключён. Без переменной `FEED_URL` архив предназначен для ручного получения пакетов. В setup.sh будет адрес example.invalid. Чтобы подключить фид на роутере, выберите один вариант.
+
+- **Внутренний HTTPS-сервер.** Укажите его базовый URL в Actions → Variables → `FEED_URL`, например `https://packages.example.org/openwrt`. Оставьте `PUBLISH_PAGES` выключенным. Распакуйте содержимое артефакта на сервере по этому адресу.
+- **GitHub Pages.** Проверьте, что тариф поддерживает Pages из приватного репозитория и публикация пакетов допустима. Сайт может быть общедоступным. Выберите Settings → Pages → GitHub Actions. Укажите `FEED_URL=https://novodwarf.github.io/NovoDwarf.OpenWRT.Packages` и `PUBLISH_PAGES=true` в Variables.
+
+После изменения переменных пересоберите фид. В FEED_URL не включайте setup.sh, токены или пароль. Для установки используйте [команды из README](../README.md) с адресом своего сервера. Роутеру нужен доступ к файлам без авторизации в GitHub.
