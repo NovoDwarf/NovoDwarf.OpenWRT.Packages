@@ -1,6 +1,10 @@
 # NovoDwarf.OpenWRT.Packages
 
-Подписанный APK-репозиторий для OpenWrt 25.12.x. Пакеты: `dnsbridge` и `luci-app-dnsbridge` (LuCI устанавливает адаптер как зависимость).
+Подписанный APK-репозиторий для **OpenWrt 25.12.x**. Пакеты: `dnsbridge` и `luci-app-dnsbridge`.
+
+## Установка
+
+Нужны Steer RealIP (`steer-core`) и nftables.
 
 ```sh
 wget -O /tmp/novodwarf-setup.sh https://novodwarf.github.io/NovoDwarf.OpenWRT.Packages/setup.sh
@@ -8,20 +12,17 @@ sh /tmp/novodwarf-setup.sh
 apk add luci-app-dnsbridge
 ```
 
-Проверьте скрипт перед выполнением от root. Он определяет серию OpenWrt и архитектуру, проверяет ключ и подпись индекса, добавляет отдельный источник `/etc/apk/repositories.d/novodwarf.list`. Повторный запуск безопасен. Другие версии OpenWrt не поддерживаются.
+Скрипт добавляет подписанный feed для архитектуры роутера и обновляет индекс. Откройте **Службы → DNSBridge** в LuCI по HTTPS.
 
-Старый feed в `/etc/apk/repositories.d/community-openwrt.list` является конфликтом. Остановите и удалите прежние пакеты DNSBridge, сохраните настройки, удалите старую запись источника самостоятельно, затем установите новые пакеты. Автоматической миграции нет.
+## Обновление
 
 ```sh
-apk update && apk upgrade dnsbridge luci-app-dnsbridge
-apk del luci-app-dnsbridge dnsbridge
+apk update
+apk add --upgrade dnsbridge luci-app-dnsbridge
 ```
 
-Для отключения источника удалите `novodwarf.list` и, если больше не нужен, ключ `/etc/apk/keys/novodwarf.pem`. Требуются установленные совместимые `steer-core` и `nftables`. DNS/firewall установщик не изменяет.
+Другие версии OpenWrt не поддерживаются. Скрипт не меняет DNS и firewall.
 
-- [Сборка](Docs/Build.md)
-- [Формат архивов](Docs/Bundle.md)
-- [Проверка](Tests/README.md)
-- [Публикация](Docs/Release.md)
+[Сборка](Docs/Build.md) · [Формат пакета](Docs/Bundle.md) · [Релиз](Docs/Release.md) · [Тесты](Tests/README.md)
 
 [MIT](LICENSE)

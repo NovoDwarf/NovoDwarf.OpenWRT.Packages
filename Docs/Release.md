@@ -1,16 +1,16 @@
-# Публикация feed
+# Публикация
 
-Приватный исходный репозиторий: `NovoDwarf/DnsBridge` (после переименования). Публичный feed: `NovoDwarf/NovoDwarf.OpenWRT.Packages`. Сборка, подпись, публикация разрешены только владельцу `NovoDwarf`, на main. Исходный код не публикуется в feed.
+Владелец NovoDwarf публикует из приватного `NovoDwarf/DnsBridge` тег `vX.Y.Z`. Source CI собирает и проверяет архивы, запускает `pages.yml` в публичном feed; Pages публикует только APK, индексы, публичный ключ и setup.sh.
 
-## Секреты
+## GitHub Secrets
 
-| Репозиторий | Секрет | Права |
+| Репозиторий | Secret | Права / содержимое |
 | --- | --- | --- |
-| DnsBridge | `OPENWRT_PACKAGES_TOKEN` | feed: Contents read, Actions read/write |
-| NovoDwarf.OpenWRT.Packages | `STEER_DNSBRIDGE_TOKEN` | DnsBridge: Contents read |
-| NovoDwarf.OpenWRT.Packages | `FEED_KEYS_TGZ_BASE64` | архив `apk.key` и `feed.pem` |
+| DnsBridge | OPENWRT_PACKAGES_TOKEN | feed: Contents read, Actions read/write |
+| Feed | STEER_DNSBRIDGE_TOKEN | DnsBridge: Contents read |
+| Feed | FEED_KEYS_TGZ_BASE64 | архив apk.key, feed.pem |
 
-Уже настроенные ключи не пересоздавайте. Старый секрет с дополнительными OPKG-ключами подходит: сборка извлекает только APK-файлы. Если потребуется создать новые ключи на доверенной машине (PowerShell 7):
+Ключи создаются единожды и хранятся вне Git, с резервной копией. Для первой настройки (PowerShell 7):
 
 ```powershell
 python feed.py tools
@@ -21,12 +21,6 @@ $keys | gh secret set FEED_KEYS_TGZ_BASE64 --repo NovoDwarf/NovoDwarf.OpenWRT.Pa
 Remove-Variable keys
 ```
 
-Храните резервную копию ключа вне Git. Base64 не шифрует секрет.
+Variables: `PUBLISH_PAGES=true`, `FEED_URL=https://novodwarf.github.io/NovoDwarf.OpenWRT.Packages`. Settings → Pages → GitHub Actions. Без публикации результат — artifact openwrt-feed.
 
-## Выпуск
-
-1. Проверьте source и feed в main. В DnsBridge создайте тег `vX.Y.Z`: его workflow передаст имя проекта `DnsBridge` и тег в `pages.yml`.
-2. Сборщик скачает точный последний релиз по SHA-256, подпишет APK и `packages.adb`. Включение Pages задаётся `PUBLISH_PAGES=true` и `FEED_URL=https://novodwarf.github.io/NovoDwarf.OpenWRT.Packages` (Settings → Pages → GitHub Actions).
-3. Если Pages выключен, результат — артефакт `openwrt-feed`. Если включен — сайт заменяется новым поколением feed. Перед первой публикацией формата v2 отдельно решите судьбу прежних публичных файлов; локальная сборка их не изменяет.
-
-Приложение `DnsBridge.TechnitiumDns.zip` остаётся отдельным артефактом приватного релиза. Повторный запуск `pages.yml` с `project=DnsBridge` и точным тегом пересобирает полный каталог; пустые параметры обновляют его вручную.
+DNS App ZIP остаётся в приватном релизе. После выпуска проверьте CI, SHA256SUMS и подписи публичных APK.
