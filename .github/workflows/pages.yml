@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   assemble:
-    if: github.repository == 'NovoDwarf/NovoDwarf.OpenWRT.Packages' && github.actor == 'NovoDwarf' && github.triggering_actor == 'NovoDwarf' && github.ref == 'refs/heads/main'
+    if: github.repository == 'NovoDwarf/NovoDwarf.OpenWRT.Packages' && github.actor == 'NovoDwarf' && github.triggering_actor == 'NovoDwarf' && github.ref == 'refs/heads/master'
     uses: ./.github/workflows/assemble.yml
     with:
       url: ${{ vars.FEED_URL || 'https://example.invalid' }}
@@ -25,7 +25,7 @@ jobs:
       release_token: ${{ secrets.STEER_DNSBRIDGE_TOKEN }}
       signing_keys: ${{ secrets.FEED_KEYS_TGZ_BASE64 }}
   deploy:
-    if: github.repository == 'NovoDwarf/NovoDwarf.OpenWRT.Packages' && github.actor == 'NovoDwarf' && github.triggering_actor == 'NovoDwarf' && github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES == 'true'
+    if: github.repository == 'NovoDwarf/NovoDwarf.OpenWRT.Packages' && github.actor == 'NovoDwarf' && github.triggering_actor == 'NovoDwarf' && github.ref == 'refs/heads/master' && vars.PUBLISH_PAGES == 'true'
     needs: assemble
     runs-on: ubuntu-latest
     permissions:
