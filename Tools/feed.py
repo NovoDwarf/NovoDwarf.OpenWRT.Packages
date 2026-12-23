@@ -11,10 +11,10 @@ import tempfile
 import urllib.request
 import zipfile
 
-from contracts import validate_inputs
-from output import verify_tree, install_tree
+from .contracts import validate_inputs
+from .output import verify_tree, install_tree
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 IMAGE = 'novodwarf-openwrt-apk:local'
 
 def api_request(owner, project, path, accept='application/vnd.github+json'):

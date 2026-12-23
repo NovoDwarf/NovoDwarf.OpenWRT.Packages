@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from contracts import validate_inputs
-from output import install_tree
+from Tools.contracts import validate_inputs
+from Tools.output import install_tree
 
 
 class FeedTests(unittest.TestCase):

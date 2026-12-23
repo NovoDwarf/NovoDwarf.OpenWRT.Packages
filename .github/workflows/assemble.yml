@@ -30,7 +30,7 @@ jobs:
           echo "::error::Set FEED_URL before enabling Pages"
           exit 1
       - run: python3 -m unittest discover -s Tests
-      - run: python3 feed.py tools
+      - run: python3 -m Tools.feed tools
       - name: Assemble complete catalog
         env:
           RELEASE_PROJECT: ${{ inputs.project }}
@@ -47,7 +47,7 @@ jobs:
           printf '%s' "$SIGNING_KEYS" | base64 -d | tar xz -C "$keys" apk.key feed.pem
           unset SIGNING_KEYS
           umask 022
-          python3 feed.py build --keys "$keys" --url "$FEED_URL" --owner "$GITHUB_REPOSITORY_OWNER" \
+          python3 -m Tools.feed build --keys "$keys" --url "$FEED_URL" --owner "$GITHUB_REPOSITORY_OWNER" \
             --project "$RELEASE_PROJECT" --tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@v4
         if: vars.PUBLISH_PAGES != 'true'

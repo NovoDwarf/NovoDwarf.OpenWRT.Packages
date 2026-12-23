@@ -1,6 +1,6 @@
 # NovoDwarf.OpenWRT.Packages
 
-Подписанный APK-репозиторий для OpenWrt 25.12.x.
+Подписанный репозиторий APK-пакетов для OpenWrt 25.12.x.
 
 ## Подключение
 
@@ -29,5 +29,7 @@ apk add luci-app-dnsbridge
 apk update
 apk add --upgrade dnsbridge luci-app-dnsbridge
 ```
+
+## Лицензия
 
 [MIT](LICENSE)

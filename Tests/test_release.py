@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from feed import fetch
+from Tools.feed import fetch
 
 
 class ReleaseTests(unittest.TestCase):
@@ -37,20 +37,20 @@ class ReleaseTests(unittest.TestCase):
 
     def download(self, tag):
         responses = [BytesIO(json.dumps(self.release).encode()), BytesIO(self.bundle)]
-        with patch("feed.urllib.request.urlopen", side_effect=responses):
+        with patch("Tools.feed.urllib.request.urlopen", side_effect=responses):
             fetch("NovoDwarf", "DnsBridge", self.dest, tag)
 
     def test_secondary_asset(self):
         name = "luci-app-dnsbridge-bundle.zip"
         self.release["assets"][0]["name"] = name
-        with patch("feed.urllib.request.urlopen", return_value=BytesIO(self.bundle)):
+        with patch("Tools.feed.urllib.request.urlopen", return_value=BytesIO(self.bundle)):
             fetch("NovoDwarf", "DnsBridge", self.dest, "v1.2.3", name, self.release)
         self.assertEqual(self.dest.read_bytes(), self.bundle)
 
     def test_private_asset_download(self):
         responses = [BytesIO(json.dumps(self.release).encode()), BytesIO(self.bundle)]
         with patch.dict(os.environ, GH_TOKEN="test-only"), patch(
-            "feed.urllib.request.urlopen", side_effect=responses
+            "Tools.feed.urllib.request.urlopen", side_effect=responses
         ) as send:
             fetch("NovoDwarf", "DnsBridge", self.dest, "v1.2.3")
         metadata, asset = (call.args[0] for call in send.call_args_list)

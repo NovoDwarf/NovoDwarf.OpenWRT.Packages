@@ -52,9 +52,9 @@ for name in names:
         m['targets'] = {'x86_64': 'amd64'}
         bundle.writestr('package.json', json.dumps(m))
 
-subprocess.run([sys.executable,root/'feed.py','build', 
+subprocess.run([sys.executable,'-m','Tools.feed','build',
             '--keys', sys.argv[2], '--catalog', catalog,
             '--output',test/sys.argv[1], 
             '--url','https://example.invalid'],
-            check=True)
+            cwd=root, check=True)
 
