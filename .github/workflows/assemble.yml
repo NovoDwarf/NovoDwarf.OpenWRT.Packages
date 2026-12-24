@@ -55,7 +55,7 @@ jobs:
           name: openwrt-feed
           path: out/site/
           if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: vars.PUBLISH_PAGES == 'true'
         with:
           path: out/site
